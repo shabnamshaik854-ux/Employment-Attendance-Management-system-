@@ -1,0 +1,187 @@
+import csv
+import os
+
+FILE_NAME = "attendance.csv"
+
+
+# Create CSV file
+def create_file():
+    if not os.path.exists(FILE_NAME):
+        with open(FILE_NAME, "w", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(["Employee ID", "Name", "Date", "Status"])
+        print("CSV file created successfully.")
+    else:
+        print("CSV file already exists.")
+
+
+# Add attendance
+def add_attendance():
+    employee_id = input("Enter Employee ID: ")
+    name = input("Enter Employee Name: ")
+    date = input("Enter Date (YYYY-MM-DD): ")
+    status = input("Enter Status (Present/Absent): ")
+
+    try:
+        with open(FILE_NAME, "r", newline="") as file:
+            reader = csv.reader(file)
+            next(reader)
+
+            for row in reader:
+                if row[0] == employee_id and row[2] == date:
+                    print("Attendance already exists for this employee on this date.")
+                    return
+
+        with open(FILE_NAME, "a", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow([employee_id, name, date, status])
+
+        print("Attendance record added successfully.")
+
+    except FileNotFoundError:
+        print("Attendance file not found.")
+
+
+# View attendance
+def view_attendance():
+    try:
+        with open(FILE_NAME, "r", newline="") as file:
+            reader = csv.reader(file)
+
+            print("\nAttendance Records")
+            print("-" * 40)
+
+            for row in reader:
+                print(row)
+
+    except FileNotFoundError:
+        print("Attendance file not found.")
+
+
+# Search attendance
+def search_attendance():
+    employee_id = input("Enter Employee ID to search: ")
+
+    try:
+        with open(FILE_NAME, "r", newline="") as file:
+            reader = csv.reader(file)
+            next(reader)
+
+            found = False
+
+            for row in reader:
+                if row[0] == employee_id:
+                    print("\nAttendance Record Found")
+                    print("Employee ID :", row[0])
+                    print("Name        :", row[1])
+                    print("Date        :", row[2])
+                    print("Status      :", row[3])
+                    found = True
+                    break
+
+            if not found:
+                print("Employee record not found.")
+
+    except FileNotFoundError:
+        print("Attendance file not found.")
+
+
+# Update attendance
+def update_attendance():
+    employee_id = input("Enter Employee ID to update: ")
+
+    updated = False
+    rows = []
+
+    try:
+        with open(FILE_NAME, "r", newline="") as file:
+            reader = csv.reader(file)
+
+            for row in reader:
+                if row[0] == employee_id:
+                    print("Current Status:", row[3])
+                    new_status = input("Enter New Status (Present/Absent): ")
+                    row[3] = new_status
+                    updated = True
+
+                rows.append(row)
+
+        with open(FILE_NAME, "w", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerows(rows)
+
+        if updated:
+            print("Attendance updated successfully.")
+        else:
+            print("Employee record not found.")
+
+    except FileNotFoundError:
+        print("Attendance file not found.")
+
+
+# Delete attendance
+def delete_attendance():
+    employee_id = input("Enter Employee ID to delete: ")
+
+    deleted = False
+    rows = []
+
+    try:
+        with open(FILE_NAME, "r", newline="") as file:
+            reader = csv.reader(file)
+
+            for row in reader:
+                if row[0] == employee_id:
+                    deleted = True
+                    continue
+
+                rows.append(row)
+
+        with open(FILE_NAME, "w", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerows(rows)
+
+        if deleted:
+            print("Attendance record deleted successfully.")
+        else:
+            print("Employee record not found.")
+
+    except FileNotFoundError:
+        print("Attendance file not found.")
+
+
+# Main Program
+create_file()
+
+while True:
+    print("\n===== Employee Attendance Management System =====")
+    print("1. Add Attendance")
+    print("2. View Attendance")
+    print("3. Search Attendance")
+    print("4. Update Attendance")
+    print("5. Delete Attendance")
+    print("6. Exit")
+
+    choice = input("Enter your choice (1-6): ")
+
+    if choice == "1":
+        add_attendance()
+
+    elif choice == "2":
+        view_attendance()
+
+    elif choice == "3":
+        search_attendance()
+
+    elif choice == "4":
+        update_attendance()
+
+    elif choice == "5":
+        delete_attendance()
+
+    elif choice == "6":
+        print("Thank you for using Employee Attendance Management System.")
+        break
+
+    else:
+        print("Invalid choice! Please enter a number between 1 and 6.")
